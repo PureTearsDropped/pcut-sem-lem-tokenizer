@@ -1,0 +1,5 @@
+# 1行1パス。cp932/Aozora形式のテキスト。SEDTOK_CORPUS 環境変数でも可。
+# 例（青空文庫の夏目漱石3作、各自ダウンロード）:
+# path/to/wagahai_wa_neko.txt
+# path/to/botchan.txt
+# path/to/kokoro.txt

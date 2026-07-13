@@ -1,0 +1,28 @@
+# 生成キャッシュ（抽出スクリプトで再生成可）
+*.npy
+*.pt
+# ログ・画像・pycache
+*.log
+*.png
+__pycache__/
+# 旧実験の出力ディレクトリ
+gates/
+runs/
+runs_bracket/
+runs_decay/
+# harnessの仮想ファイル
+.claude/
+# 再配布を避けるコーパス（別途取得: README参照）
+cn_as_train.utf8
+cn_as_gold.utf8
+en_pride.txt
+ood_*.txt
+# 日本語コーパス（青空文庫PDだが再配布せず各自取得）
+jp_*.txt
+# リポジトリから外した実験群（ローカル保管）
+_archive/
+corpus.txt
+*.sh
+.mcp.json
+REPORT_*.md
+bench_convextok/
