@@ -46,6 +46,10 @@ class RuleTokenizer(RateTokenizer):
         has = lambda kind, action: [r for r in self.rules if r["kind"] == kind and r["action"] == action]
         self.boundary = [r for r in self.rules if r["kind"] == "boundary"]
         self.f_join, self.f_forbid = bool(has("function", "join")), bool(has("function", "forbid"))
+        self.f_pairs = has("function", "pairs")
+        if self.f_pairs:                                                 # 規則 2: 機能語の後の機能語は、部品の組が表にあるときだけ
+            pm = int(self.f_pairs[0]["right"]) if self.f_pairs[0]["right"].isdigit() else 1
+            self.pairs = {(x, y) for x, y, k in read_tsv(os.path.join(tables, "function_pairs.tsv")) if int(k) >= pm}
         self.c_end = [(r["left"], parse_set(r["right"])) for r in has("content", "end")]
         self.c_join = bool(has("content", "join"))
         self.u_forbid = [(r["left"], r["right"]) for r in has("unseen", "forbid")]
@@ -131,8 +135,11 @@ class RuleTokenizer(RateTokenizer):
                 w = T[i:i + m]; k = self.FD.get(w)
                 if not k: continue
                 first = T[i:i + self.FE[w][0]]
-                for pk in ("NVP" if self.f_forbid else "NVPF"):          # 規則 2: 機能語の直後には置かない
+                for pk in ("NVP" if self.f_forbid else "NVPF"):          # 規則 2: 機能語の直後には置かない / 組が表にあるときだけ置く
                     if S[pk][i] <= NEG / 2: continue
+                    if pk == "F" and self.f_pairs:
+                        ps, _, pe = B["F"][i]; last = T[ps + (pe[-2] if len(pe) > 1 else 0):i]
+                        if (last, first) not in self.pairs: continue
                     v = S[pk][i] + math.log(k / self.NF) + self.gF + self.wj * (en(i) + sb(i + m)) + self.lam * self.p_before(first, "F" if pk == "F" else pk)
                     if v > S["F"][i + m]: S["F"][i + m] = v; B["F"][i + m] = (i, pk, self.FE[w])
         out = []; j = n; st = max("NVFP", key=lambda k: S[k][n]); self.last_state = {}
