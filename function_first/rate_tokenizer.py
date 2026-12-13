@@ -25,6 +25,7 @@ def is_attach_only(ch):
     return ("SMALL" in n and ("HIRAGANA" in n or "KATAKANA" in n)) or "PROLONGED SOUND" in n or "ITERATION MARK" in n
 
 CASE_CHARS = "はがをにへでともの"
+CASE_PARTICLES = {"は", "が", "を", "に", "へ", "で", "と", "の", "も", "から", "まで", "より"}
 
 def read_tsv(path):
     """# で始まる行は注釈。-> [[欄, …]]"""
@@ -34,14 +35,17 @@ def load_tables(tables):
     """借りた表（data/ の 3 つの TSV）を読む -> FD, FE, KV, HD"""
     FD = {}; FE = {}
     for w, k, cuts in read_tsv(os.path.join(tables, "function_words.tsv")): FD[w] = float(k); FE[w] = tuple(int(x) for x in cuts.split(","))
-    KV = {w: t for w, t in read_tsv(os.path.join(tables, "function_parts.tsv"))}
+    KV = {}
+    for r in read_tsv(os.path.join(tables, "function_parts.tsv")): KV[r[0]] = (r[1], r[-1])        # (漢字などの後の型, ひらがなの後の型)
     HD = {w: float(k) for w, k in read_tsv(os.path.join(tables, "hiragana_words.tsv"))}
-    return FD, FE, KV, HD
+    p = os.path.join(tables, "function_context.tsv")
+    KC = {(r[0], r[1]): r[2] for r in read_tsv(p)} if os.path.exists(p) else {}
+    return FD, FE, KV, HD, KC
 
 class RateTokenizer:
     def __init__(self, tables, model=None):
         """tables: 借りた表のフォルダ（data/）。model: build_model.py が作ったフォルダ、または同じ中身の dict"""
-        self.FD, self.FE, self.KV, self.HD = load_tables(tables)
+        self.FD, self.FE, self.KV, self.HD, self.KC = load_tables(tables)
         self.NF = sum(self.FD.values()); self.maxfd = max(map(len, self.FD))
         if isinstance(model, str):
             d = model; model = json.load(open(os.path.join(d, "params.json"), encoding="utf-8"))
@@ -55,6 +59,7 @@ class RateTokenizer:
         self.EN, self.SB = m["EN"], m["SB"]                                            # 「を」を物差しにした文脈の判定
         self.me, self.se, self.ms, self.ss, self.smax = m["stats"]
         self.alpha, self.rho, self.gF, self.wj = m["alpha"], m["rho"], m["gF"], m["wj"]
+        self.seam = m.get("seam", True); self.fprio = m.get("fprio", os.environ.get("FPRIO", "1") == "1")
 
     def decode(self, T, units=None, NC=None):
         """-> [(start, end, kind)]  kind: C 内容 / F 機能語（つなげた機能語の 1 部品） / P 記号"""
@@ -64,6 +69,13 @@ class RateTokenizer:
         for i in range(1, n):                                           # 検査: 必ず切る所・切ってはいけない所
             if T[i] == "を" or T[i - 1] == "を" or (T[i - 1] in CASE_CHARS and is_kanji(T[i])) or pun[i] or pun[i - 1]: must[i] = True
             elif is_attach_only(T[i]): forb[i] = True
+        fstart = [False] * (n + 1)                                      # 機能語優先: 漢字・カタカナの直後に格助詞が始まるなら、内容語はそこで終わる
+        if self.fprio:
+            for j in range(1, n):
+                if not is_hiragana(T[j - 1]) and not pun[j - 1]:
+                    for m in range(1, min(self.maxfd, n - j) + 1):
+                        w = T[j:j + m]
+                        if w in self.FD and T[j:j + self.FE[w][0]] in CASE_PARTICLES: fstart[j] = True; break
         en = lambda i: (self.EN.get(T[i - 1], self.me) - self.me) / self.se if i > 0 else 0.0
         sb = lambda j: self.smax if j >= n or pun[j] else (self.SB.get(T[j], self.ms) - self.ms) / self.ss
         NEG = -1e18; dC = [NEG] * (n + 1); dF = [NEG] * (n + 1); bC = [None] * (n + 1); bF = [None] * (n + 1); dC[0] = 0.0
@@ -76,11 +88,14 @@ class RateTokenizer:
                     if best > dC[i + 1]: dC[i + 1] = best; bC[i + 1] = (i, fromF, None)
                 continue
             j = i + 1
+            seam = False                                                # 見たことのないかたまりは、ひらがな→漢字・カタカナの変わり目をまたがない
             while j <= n and j - i <= 12:                               # 内容のかたまり: 出現率（見たことがなければ、長いほど低い）
+                if j - i >= 2 and is_hiragana(T[j - 2]) and not is_hiragana(T[j - 1]): seam = True
                 c = cu.get(T[i:j], 0)
+                if seam and not c and self.seam: j += 1; continue
                 v = best + (math.log((c + self.alpha) / NC) if c else lu + (j - i - 1) * lr)
                 if v > dC[j]: dC[j] = v; bC[j] = (i, fromF, None)
-                if j < n and (must[j] or pun[j]): break
+                if j < n and (must[j] or pun[j] or fstart[j]): break
                 j += 1
             if vc > NEG / 2:                                            # 機能語: 直前が機能語なら置けない（規則 1）
                 for m in range(1, min(self.maxfd, n - i) + 1):
@@ -99,12 +114,18 @@ class RateTokenizer:
             j = i; isF = pf
         return out[::-1]
 
+    def kind(self, w, before):
+        """機能語の部品 w の型。before: 直前の字。N 名詞に付く / V 述語に付く"""
+        if (w, before) in self.KC: return self.KC[(w, before)]
+        k = self.KV.get(w)
+        return "N" if k is None else k[1] if before and is_hiragana(before) else k[0]
+
     def to_units(self, T):
         """-> [(text, kind)]  kind: content / function（名詞に付く、つなげた機能語） / predicate（内容 + 述語に付く機能語） / punct"""
         out = []; pf = False
         for a, b, k in self.decode(T):
             w = T[a:b]; f = k == "F"
-            if f and out and (pf or self.KV.get(w, "N") == "V"):
+            if f and out and (pf or self.kind(w, T[a - 1] if a else "") == "V"):
                 out[-1] = (out[-1][0] + w, out[-1][1] if out[-1][1] == "function" else "predicate")
             else: out.append((w, "function" if f else "punct" if k == "P" else "content"))
             pf = f

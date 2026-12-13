@@ -20,7 +20,7 @@ for text, toks, gstarts in data:
     dec = tk.decode(text); p = set(); pf = False; ps = set(); prevk = "P"; prevw = ""
     for s, e, k in dec:
         w = text[s:e]; f = k == "F"
-        if not (f and (pf or tk.KV.get(w, "N") == "V")): p.add(s)
+        if not (f and (pf or tk.kind(w, text[s - 1] if s else "") == "V")): p.add(s)
         if k == "C" and (prevk != "C" or is_hiragana(prevw[-1])): ps.add(s)      # 文節: 内容で始まる。ひらがなで終わる内容語の次は、新しい文節
         if k == "C": prevw = w
         pf = f; prevk = k

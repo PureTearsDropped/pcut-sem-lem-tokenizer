@@ -1,260 +1,260 @@
-# form<TAB>type (N: attaches to a noun, V: attaches to a predicate)
+# form<TAB>type after a kanji/katakana/other character<TAB>type after a hiragana character (N: attaches to a noun, V: attaches to a predicate)
 # source: Aozora Bunko novels (public domain), tagged with fugashi + unidic-lite
-い	V
-え	V
-か	N
-かあ	V
-かしら	V
-かしらん	V
-から	V
-か知ら	V
-が	N
-き	V
-きり	N
-くらい	N
-ぐらい	N
-け	V
-けど	V
-けり	V
-ける	V
-けれ	V
-けれど	V
-こそ	N
-ごとき	V
-ごとく	V
-ごとし	V
-さ	V
-さあ	V
-さえ	N
-さし	V
-させ	V
-させよう	V
-させる	V
-ざる	V
-ざれ	V
-ざんす	V
-し	V
-しか	N
-しき	N
-しむ	V
-しむる	V
-しめ	V
-しめる	V
-しめん	V
-しも	N
-しゃれ	V
-じ	V
-じまっ	V
-じまわ	V
-じゃ	V
-じゃあ	V
-じゃろ	V
-じゃろう	V
-す	V
-すら	N
-ず	V
-ずつ	N
-せ	V
-せよう	V
-せる	V
-せれ	V
-せろ	V
-せん	V
-ぜ	V
-ぞ	V
-た	V
-たあ	N
-たい	V
-たかあ	V
-たかっ	V
-たがっ	V
-たがら	V
-たがり	V
-たがる	V
-たく	V
-たけりゃ	V
-たけれ	V
-たげ	V
-たっ	V
-たって	V
-たら	V
-たり	N
-たる	V
-たれ	V
-たろう	V
-だ	V
-だあ	V
-だけ	N
-だっ	V
-だって	V
-だに	N
-だら	V
-だり	N
-だる	V
-だろう	V
-ちまい	V
-ちまう	V
-ちまおう	V
-ちまっ	V
-ちまわ	V
-ちゃ	V
-ちゃあ	V
-ちゃい	V
-ちゅう	V
-っきり	N
-っけ	V
-っしゃろう	V
-ったって	V
-ったら	N
-っちゃ	V
-って	N
-ってえ	V
-っと	N
-つ	N
-つつ	V
-て	V
-てえ	N
-てっ	V
-てらあ	V
-てりゃ	V
-てる	V
-てれ	V
-で	V
-でし	V
-でしょう	V
-です	V
-でる	V
-と	N
-とき	V
-ときゃ	V
-とく	V
-とて	N
-とも	V
-とら	V
-とる	V
-とろう	V
-ど	V
-どころ	N
-な	V
-なあ	V
-ない	V
-なかっ	V
-なかろう	V
-ながら	V
-なきゃ	V
-なく	V
-なくっ	V
-なけりゃ	V
-なけれ	V
-なぞ	N
-など	N
-なら	V
-なり	N
-なる	V
-なれ	V
-なん	N
-なんか	N
-なんざ	N
-なんぞ	N
-なんだ	V
-なんて	N
-なんと	N
-なんど	N
-に	N
-にて	N
-にゃ	N
-にゃあ	N
-ぬ	V
-ね	V
-ねえ	V
-の	N
-のう	V
-のみ	N
-は	N
-ば	V
-ばい	V
-ばかり	N
-ばってん	V
-ばや	V
-へ	N
-べ	V
-べから	V
-べき	V
-べく	V
-べし	V
-ほど	N
-まい	V
-まさあ	V
-まし	V
-ましょう	V
-まじき	V
-ます	V
-まする	V
-ますれ	V
-ませ	V
-まっ	V
-まで	N
-まへ	V
-む	V
-め	V
-めえ	V
-も	N
-もの	V
-や	N
-やあ	V
-やがっ	V
-やがる	V
-やがれ	V
-やし	V
-やせ	V
-やっ	V
-やら	N
-よ	V
-より	N
-ら	V
-らあ	V
-らく	V
-らしい	V
-らしかっ	V
-らしから	V
-らしく	V
-らめ	V
-らるる	V
-らるれ	V
-られ	V
-られよう	V
-られりゃ	V
-られる	V
-られれ	V
-られん	V
-らん	V
-り	V
-る	V
-るる	V
-れ	V
-れよう	V
-れりゃ	V
-れる	V
-れれ	V
-れろ	V
-れん	V
-わ	V
-を	N
-ん	V
-ス	V
-ゼ	V
-ノ	N
-ン	N
-之	N
-乍	V
-乎	N
-也	V
-哉	V
-如き	V
-如く	V
-如し	V
-宛	N
-就て	N
-抔	N
-程	N
-迄	N
+い	V	V
+え	V	V
+か	N	V
+かあ	V	V
+かしら	N	V
+かしらん	V	V
+から	N	V
+か知ら	V	V
+が	N	V
+き	V	V
+きり	N	N
+くらい	N	N
+ぐらい	N	N
+け	V	V
+けど	V	V
+けり	V	V
+ける	V	V
+けれ	V	V
+けれど	V	V
+こそ	N	N
+ごとき	V	V
+ごとく	V	V
+ごとし	V	V
+さ	V	V
+さあ	V	V
+さえ	N	N
+さし	V	V
+させ	V	V
+させよう	V	V
+させる	V	V
+ざる	V	V
+ざれ	V	V
+ざんす	V	V
+し	N	V
+しか	N	N
+しき	N	N
+しむ	V	V
+しむる	V	V
+しめ	V	V
+しめる	V	V
+しめん	V	V
+しも	N	N
+しゃれ	V	V
+じ	V	V
+じまっ	V	V
+じまわ	V	V
+じゃ	V	V
+じゃあ	V	V
+じゃろ	V	V
+じゃろう	V	V
+す	V	V
+すら	N	N
+ず	V	V
+ずつ	N	N
+せ	V	V
+せよう	V	V
+せる	V	V
+せれ	V	V
+せろ	V	V
+せん	V	V
+ぜ	V	V
+ぞ	V	V
+た	V	V
+たあ	N	N
+たい	V	V
+たかあ	V	V
+たかっ	V	V
+たがっ	V	V
+たがら	V	V
+たがり	V	V
+たがる	V	V
+たく	V	V
+たけりゃ	V	V
+たけれ	V	V
+たげ	V	V
+たっ	V	V
+たって	V	V
+たら	V	V
+たり	N	N
+たる	V	V
+たれ	V	V
+たろう	V	V
+だ	V	V
+だあ	V	V
+だけ	N	N
+だっ	V	V
+だって	V	V
+だに	N	N
+だら	V	V
+だり	N	N
+だる	V	V
+だろう	V	V
+ちまい	V	V
+ちまう	V	V
+ちまおう	V	V
+ちまっ	V	V
+ちまわ	V	V
+ちゃ	V	V
+ちゃあ	V	V
+ちゃい	V	V
+ちゅう	V	V
+っきり	N	N
+っけ	V	V
+っしゃろう	V	V
+ったって	V	V
+ったら	N	N
+っちゃ	V	V
+って	N	N
+ってえ	V	V
+っと	N	N
+つ	N	N
+つつ	V	V
+て	V	V
+てえ	N	V
+てっ	V	V
+てらあ	V	V
+てりゃ	V	V
+てる	V	V
+てれ	V	V
+で	N	V
+でし	V	V
+でしょう	V	V
+です	V	V
+でる	V	V
+と	N	N
+とき	V	V
+ときゃ	V	V
+とく	V	V
+とて	N	N
+とも	V	V
+とら	V	V
+とる	V	V
+とろう	V	V
+ど	V	V
+どころ	N	N
+な	V	V
+なあ	V	V
+ない	V	V
+なかっ	V	V
+なかろう	V	V
+ながら	V	V
+なきゃ	V	V
+なく	V	V
+なくっ	V	V
+なけりゃ	V	V
+なけれ	V	V
+なぞ	N	N
+など	N	N
+なら	V	V
+なり	V	N
+なる	V	V
+なれ	V	V
+なん	N	N
+なんか	N	N
+なんざ	N	N
+なんぞ	N	N
+なんだ	V	V
+なんて	N	N
+なんと	N	N
+なんど	N	N
+に	N	N
+にて	N	N
+にゃ	N	N
+にゃあ	N	N
+ぬ	V	V
+ね	V	V
+ねえ	V	V
+の	N	N
+のう	V	V
+のみ	N	N
+は	N	N
+ば	V	V
+ばい	V	V
+ばかり	N	N
+ばってん	V	V
+ばや	V	V
+へ	N	N
+べ	V	V
+べから	V	V
+べき	V	V
+べく	V	V
+べし	V	V
+ほど	N	N
+まい	V	V
+まさあ	V	V
+まし	V	V
+ましょう	V	V
+まじき	V	V
+ます	V	V
+まする	V	V
+ますれ	V	V
+ませ	V	V
+まっ	V	V
+まで	N	N
+まへ	V	V
+む	V	V
+め	V	V
+めえ	V	V
+も	N	N
+もの	V	V
+や	N	N
+やあ	V	V
+やがっ	V	V
+やがる	V	V
+やがれ	V	V
+やし	V	V
+やせ	V	V
+やっ	V	V
+やら	N	N
+よ	V	V
+より	N	N
+ら	V	V
+らあ	V	V
+らく	V	V
+らしい	V	V
+らしかっ	V	V
+らしから	V	V
+らしく	V	V
+らめ	V	V
+らるる	V	V
+らるれ	V	V
+られ	V	V
+られよう	V	V
+られりゃ	V	V
+られる	V	V
+られれ	V	V
+られん	V	V
+らん	V	V
+り	V	V
+る	V	V
+るる	V	V
+れ	V	V
+れよう	V	V
+れりゃ	V	V
+れる	V	V
+れれ	V	V
+れろ	V	V
+れん	V	V
+わ	V	V
+を	N	N
+ん	V	V
+ス	V	V
+ゼ	V	V
+ノ	N	N
+ン	N	N
+之	N	N
+乍	V	V
+乎	N	N
+也	V	V
+哉	V	V
+如き	V	V
+如く	V	V
+如し	V	V
+宛	N	N
+就て	N	N
+抔	N	N
+程	N	N
+迄	N	N
