@@ -7,17 +7,26 @@
   function_words.tsv : つなげた機能語（助詞・助動詞の連なり）  形 / 回数 / 中の切れ目
   function_parts.tsv : 機能語の部品                              形 / 型（N: 名詞に付く, V: 述語に付く）
   hiragana_words.tsv : ひらがなだけで書く、機能語でない語        形 / 回数
+  function_context.tsv : 直前のひらがなごとの型の例外             形 / 直前の字 / 型 / 回数
+  （以下は rule_tokenizer.py 用）
+  function_rules.tsv : 機能語の部品                              形 / 分類 / 前に来たもの（N 名詞など, V 動詞の形, F 機能語, P 文の頭・記号） / 回数
+  endings.tsv        : 漢字の語幹に付く語尾                      語尾 / 動詞・形容詞での回数 / ほかの語の後ろでの回数
+  hiragana_kinds.tsv : ひらがなだけで書く語（感動詞を除く）      形 / N か V / 回数
 
 同梱の data/ は、青空文庫の作品を fugashi で解析して数えたもの。
 品詞つきの文章（--treebank）から作った表を配るときは、その文章のライセンスに従うこと。
 """
-import argparse, os, sys
+import argparse, os, re, sys
 from collections import Counter, defaultdict
-from rate_tokenizer import is_hiragana
+from rate_tokenizer import is_hiragana, is_kanji
 import treebank as tb
 ap = argparse.ArgumentParser(); ap.add_argument("--treebank", help="省くと、corpus.py のコーパスを fugashi (UniDic) で解析して数える"); ap.add_argument("--out", required=True); ap.add_argument("--source", required=True)
 ap.add_argument("--min_function", type=int, default=2); ap.add_argument("--min_hiragana", type=int, default=3); ap.add_argument("--min_context", type=int, default=3)
 a = ap.parse_args(); FD = Counter(); FSEG = defaultdict(Counter); cls = defaultdict(Counter); byc = defaultdict(Counter); HD = Counter()
+RULE = Counter(); END = Counter(); NTAIL = Counter(); HK = defaultdict(Counter)
+def before_kind(x):
+    p1 = x.split("-")[0] if x else ""
+    return "F" if p1 in ("助詞", "助動詞") else "V" if p1 in ("動詞", "形容詞") else "P" if p1 in ("補助記号", "空白", "") else "N"
 def tagged_corpus():
     """本体と同じコーパス（SEDTOK_CORPUS / corpus.txt）を fugashi で解析する -> (文, [(start, end, 品詞)])"""
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -31,7 +40,18 @@ def tagged_corpus():
             p = s + len(w.surface); toks.append((s, p, f"{w.feature.pos1}-{w.feature.pos2}"))
         yield line, toks, None
 for text, toks, _ in (tb.read(a.treebank) if a.treebank else tagged_corpus()):
-    run = []
+    run = []; prev = None
+    for s, e, x in toks:
+        w = text[s:e]; p1, p2 = (x.split("-") + [""])[:2]
+        if p1 in ("助詞", "助動詞"): RULE[(w, "助動詞" if p1 == "助動詞" else p2, before_kind(prev))] += 1
+        else:
+            m = re.match(r"^(.*?[^\u3041-\u309f])([\u3041-\u309f]+)$", w)
+            if m and all(is_kanji(c) for c in m.group(1)):
+                if p1 in ("動詞", "形容詞"): END[m.group(2)] += 1
+                else: NTAIL[m.group(2)] += 1
+            if p1 == "接尾辞" and w and all(is_hiragana(c) for c in w) and s > 0 and is_kanji(text[s - 1]): NTAIL[w] += 1
+            if w and all(is_hiragana(c) for c in w) and p1 != "感動詞": HK[w]["V" if p1 in ("動詞", "形容詞") else "N"] += 1
+        prev = x
     for s, e, x in toks + [(0, 0, "END")]:
         f = tb.is_func(x)
         if f:
@@ -60,3 +80,6 @@ for (w, ch), c in sorted(byc.items()):
     if is_hiragana(ch) and sum(c.values()) >= a.min_context and k / sum(c.values()) >= 0.6 and t != typ(w, True): ctx.append((w, ch, t, sum(c.values())))
 write("function_context.tsv", "form<TAB>character before it<TAB>type there<TAB>count (after a hiragana character, only where it differs from function_parts.tsv)", ctx)
 write("hiragana_words.tsv", "form<TAB>count", sorted(((w, k) for w, k in HD.items() if k >= a.min_hiragana), key=lambda t: (-t[1], t[0])))
+write("function_rules.tsv", "form<TAB>class<TAB>what came before (N noun etc. / V verb or adjective / F function word / P start or punctuation)<TAB>count", [(w, c, b, k) for (w, c, b), k in sorted(RULE.items(), key=lambda t: (t[0][0], -t[1]))])
+write("endings.tsv", "ending<TAB>count on verbs and adjectives<TAB>count of the same hiragana tail on other words (nouns, suffixes: 誠実-さ, 恐-れ)", [(t, k, NTAIL[t]) for t, k in END.most_common() if k >= a.min_hiragana])
+write("hiragana_kinds.tsv", "form<TAB>N or V<TAB>count (interjections and fillers left out)", [(w, c.most_common(1)[0][0], sum(c.values())) for w, c in sorted(HK.items(), key=lambda t: -sum(t[1].values())) if sum(c.values()) >= a.min_hiragana])
